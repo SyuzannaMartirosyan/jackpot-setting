@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jackpot Config Editor</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--surface:#fff;--ink:#182337;--muted:#64748b;--line:#e2e7ef;--blue:#3856dd;--blue-light:#edf1ff;--green:#087e5b;--danger:#b42337;--radius:16px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);line-height:1.45;font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650;border:1px solid transparent;border-radius:9px;padding:10px 14px;transition:background .15s,border-color .15s;white-space:nowrap}button:disabled{cursor:not-allowed;opacity:.43}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9aabfa;outline-offset:2px}button.primary{background:var(--blue);color:white}button.primary:hover:not(:disabled){background:#2946cc}button.secondary{background:white;border-color:#dce2ec;color:var(--ink)}button.secondary:hover:not(:disabled){background:#f6f8ff;border-color:#a8b6ec}button.ghost{background:transparent;color:var(--muted);padding:7px 9px}button.ghost:hover{background:#f1f3f8;color:var(--ink)}button.danger{color:var(--danger)}button.small{font-size:12px;padding:7px 10px}
+.topbar{background:white;border-bottom:1px solid var(--line)}.topbar-inner{max-width:1530px;margin:auto;min-height:80px;padding:14px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:44px;height:44px;border-radius:13px;background:#e9eeff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}.brand h1{font-size:22px;letter-spacing:-.6px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.wrap{max-width:1530px;padding:26px 30px 38px;margin:auto}.section-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:13px}.section-heading h2{font-size:19px;letter-spacing:-.3px;margin:0}.section-heading p{color:var(--muted);font-size:12px;margin:4px 0 0}.timezone{display:flex;align-items:center;gap:8px;white-space:nowrap}.timezone label{font-size:12px;font-weight:650;color:var(--muted)}select{border:1px solid #dce2ec;background:white;border-radius:8px;padding:9px 10px;color:var(--ink)}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}.tier-tab{text-align:left;justify-content:flex-start;align-items:center;white-space:normal;min-height:99px;background:white;border:1px solid var(--line);border-radius:14px;padding:16px;position:relative;gap:12px;min-width:0}.tier-tab:hover{border-color:#95a5ed}.tier-tab.active{border:2px solid var(--blue);padding:15px;background:#f9faff;box-shadow:0 3px 14px #3856dd10}.suit{flex:none;width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--accent);font-size:29px;display:flex;align-items:center;justify-content:center;line-height:1}.tabinfo{min-width:0;flex:1}.tab-name{display:block;font-size:14px;font-weight:750}.tab-range{display:block;font-weight:600;font-size:13px;margin-top:4px;line-height:1.3;word-break:break-word}.tab-count{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:4px}.tab-error{color:var(--danger);font-size:11px;display:none}.tier-tab.has-errors .tab-error{display:block}.tier-tab.active::after{content:"";position:absolute;top:9px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);align-items:start;gap:22px}.panel{background:white;border:1px solid var(--line);border-radius:var(--radius);min-width:0}.editor-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between}.head-title{display:flex;align-items:center;gap:12px;min-width:0}.head-title .suit{width:36px;height:36px;font-size:23px}.head-title h2{margin:0;font-size:19px;letter-spacing:-.3px}.head-title p{margin:2px 0 0;color:var(--muted);font-size:12px}.constraints{margin:16px 22px 0;display:grid;gap:8px;grid-template-columns:1fr 1fr;background:#f8f9fc;padding:12px 14px;border:1px solid #e9edf4;border-radius:11px}.constraints span{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}.constraints strong{font-size:12px;font-weight:650}.cycles{padding:17px 22px 22px;display:grid;gap:15px}.cycle{border:1px solid #e1e6ef;border-radius:13px;overflow:hidden}.cycle.invalid{border-color:#e9b6bf}.cycle-top{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fafbfe;padding:11px 15px;border-bottom:1px solid #edf0f5}.cycle-top h3{margin:0;font-size:14px;font-weight:750}.cycle-status{color:var(--muted);font-size:11px;display:inline-block;margin-left:7px;font-weight:500}.cycle-status.error{color:var(--danger)}.cycle-body{padding:15px;display:grid;gap:14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.field label{display:block;font-weight:650;font-size:12px;margin-bottom:6px}.field input{border:1px solid #dce3ed;border-radius:9px;min-width:0;width:100%;padding:11px 10px;outline:none;background:white;color:var(--ink);height:43px}.field input:focus{border-color:var(--blue)}.field input.bad{border-color:#d66c7e;background:#fff9fa}.amount-wrap{position:relative}.amount-wrap input{padding-left:29px}.currency{position:absolute;left:12px;top:10px;color:#77859a;font-weight:700;pointer-events:none}.field small{display:block;margin:4px 0 0;color:var(--muted);font-size:11px;min-height:16px}.quick{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:1px}.quick span{color:var(--muted);font-size:11px;font-weight:550;margin-right:4px}.quick button{border:1px solid #e0e6f1;background:#f8f9fc;color:#52637d;font-size:11px;padding:5px 8px;border-radius:7px}.quick button:hover{background:var(--blue-light);color:var(--blue)}.quick button.link-btn{color:var(--blue);background:#f3f5ff}.cycle-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 15px;background:#f9fbfd;border-top:1px solid #edf0f5;color:var(--muted);font-size:11px;flex-wrap:wrap}.cycle-foot b{color:var(--ink);font-weight:650}.errs{display:none;margin:0;padding:9px 12px 9px 26px;background:#fff3f5;border-radius:8px;color:var(--danger);font-size:12px}.errs:not(:empty){display:block}.cycle-foot .progress{display:flex;align-items:center;gap:5px;color:#475569}.progress span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8498ea}
+.empty{border:1px dashed #d4dce8;border-radius:12px;padding:30px 18px;text-align:center;color:var(--muted)}.empty strong{display:block;font-size:15px;color:var(--ink);margin-bottom:6px}.empty p{margin:0 0 15px}.add-wide{justify-self:stretch;border:1px dashed #aab8ee!important;color:var(--blue);background:#f8faff}
+.output{position:sticky;top:16px}.output-head{padding:20px 19px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}.output-head h2{font-size:19px;margin:0;letter-spacing:-.2px}.output-head p{font-size:12px;color:var(--muted);margin:4px 0 0}.validity{border-radius:9px;padding:11px 12px;margin:0 19px 14px;font-size:12px;font-weight:650;display:flex;align-items:center;gap:8px;background:#e9f8f2;color:var(--green)}.validity.invalid{background:#fff0f2;color:var(--danger)}.status-dot{width:8px;height:8px;flex:none;border-radius:50%;background:currentColor}.output-config{padding:0 19px}.output-config .format-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.format-row label{font-weight:650;font-size:12px}.format-row select{font-size:12px;padding:6px 9px}.code-shell{background:#192238;border-radius:11px;overflow:hidden}.code-header{display:flex;align-items:center;gap:7px;padding:10px 13px;border-bottom:1px solid #ffffff18;font-size:11px;color:#b4c0db}.code-header .circle{height:7px;width:7px;border-radius:50%;background:#6e81a6}.code-header .circle:nth-child(2){background:#8395bc}.code-header .circle:nth-child(3){background:#a1aed0}.code-header span:last-child{margin-left:auto}.code-shell textarea{display:block;width:100%;height:365px;min-height:220px;max-height:70vh;resize:vertical;border:0;background:transparent;color:#d7e1ff;padding:15px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:12px;line-height:1.55;white-space:pre;overflow:auto;tab-size:2}.code-shell textarea::placeholder{color:#9cabc9}.output-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin:14px 0 12px}.output-actions button{padding:12px 14px}.note{color:var(--muted);font-size:11px;line-height:1.5;margin:0 0 17px}.error-summary{margin:0 19px 14px;font-size:12px;color:var(--danger);padding-left:19px}.error-summary:empty{display:none}.error-summary button{display:inline;padding:0;font-size:12px;background:none;border:0;color:var(--danger);text-decoration:underline;white-space:normal;justify-content:flex-start;text-align:left}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#192238;color:white;border-radius:10px;z-index:20;box-shadow:0 4px 24px #18233725;max-width:calc(100% - 30px);text-align:center}.toast[hidden]{display:none}
+dialog{width:min(640px,calc(100% - 30px));border:1px solid var(--line);border-radius:16px;padding:23px;color:var(--ink);box-shadow:0 24px 100px #14213538}dialog::backdrop{background:#18233766}dialog h2{font-size:21px;margin:0 0 6px}dialog p{margin:0 0 15px;color:var(--muted);font-size:13px}dialog textarea{width:100%;height:240px;resize:vertical;border:1px solid #dbe2ef;border-radius:10px;padding:12px;font-family:Consolas,monospace;font-size:12px}dialog .dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}#importError{color:var(--danger);white-space:pre-wrap;margin-top:8px;font-size:12px}
+@media(max-width:1100px){.layout{grid-template-columns:minmax(0,1fr) minmax(300px,.75fr);gap:17px}.wrap{padding:22px 20px}.topbar-inner{padding:14px 20px}.tier-tab{padding:12px;gap:8px}.tier-tab.active{padding:11px}.tier-tab .suit{width:36px;height:36px;font-size:23px}.tab-range{font-size:12px}.editor-head{padding:17px}.constraints{margin:13px 17px 0}.cycles{padding:14px 17px 17px}.cycle-body{padding:12px}.fields{gap:9px}}
+@media(max-width:830px){.layout{grid-template-columns:1fr}.output{position:static}.tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:15px}.tier-tab{min-height:78px}.output .code-shell textarea{height:300px}.section-heading{flex-wrap:wrap;align-items:start}.timezone{width:auto}.output-head,.editor-head{padding-top:14px;padding-bottom:14px}}
+@media(max-width:480px){.wrap{padding:16px 12px 24px}.topbar-inner{padding:12px;align-items:flex-start;flex-direction:column;gap:12px}.brand h1{font-size:19px}.brand-mark{width:37px;height:37px;font-size:20px}.header-actions{width:100%;display:grid;grid-template-columns:1fr auto}.header-actions button{padding:8px 10px}.section-heading{gap:10px;margin-bottom:12px}.timezone{width:100%;justify-content:space-between}.timezone select{max-width:65%;font-size:12px}.tier-tab{padding:10px;min-height:86px;gap:7px}.tier-tab.active{padding:9px}.tier-tab .suit{width:29px;height:29px;font-size:20px}.tab-name{font-size:12px}.tab-range{font-size:11px}.tab-count{font-size:10px}.editor-head{align-items:flex-start;padding:13px 12px}.head-title h2{font-size:17px}.head-title p{font-size:11px}.editor-head button{padding:8px 10px;font-size:12px}.constraints{margin:12px 12px 0;grid-template-columns:1fr;gap:8px}.cycles{padding:12px;gap:12px}.cycle-top,.cycle-foot{padding:10px 12px}.fields.date-fields{grid-template-columns:1fr}.field input{font-size:14px}.cycle-body{gap:12px}.cycle-status{display:block;margin-left:0}.output-head{padding:16px}.output-config{padding:0 16px}.validity{margin:0 16px 12px}.output-actions{grid-template-columns:1fr}.header-actions button,.output-actions button{min-height:42px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">⌘</div><div><h1>Jackpot Config Editor</h1><p>Scheduled cycles · Configurable Jackpot simulation</p></div></div>
+  <div class="header-actions"><button class="secondary" id="importBtn">Import existing config</button><button class="ghost" id="resetBtn">Reset example</button></div>
+</div></header>
+<main class="wrap">
+  <div class="section-heading"><div><h2>Jackpot tiers</h2><p>Select a tier to configure its scheduled cycles.</p></div><div class="timezone"><label for="timezone">Display timezone</label><select id="timezone"><option value="180">Turkey · UTC+03:00</option><option value="0">UTC · UTC+00:00</option></select></div></div>
+  <nav class="tabs" id="tabs" aria-label="Jackpot tiers"></nav>
+  <div class="layout">
+    <section class="panel" aria-label="Scheduled cycle editor">
+      <div class="editor-head"><div class="head-title" id="editorTitle"></div><button id="addBtn" class="primary">＋ Add cycle</button></div>
+      <div class="constraints" id="constraints"></div>
+      <div class="cycles" id="cycles"></div>
+    </section>
+    <aside class="panel output" aria-label="Generated configuration">
+      <div class="output-head"><div><h2>Generated config</h2><p>Ready to paste into Builder</p></div></div>
+      <div class="validity" id="validity" role="status"><i class="status-dot"></i><span id="validityText"></span></div>
+      <ul class="error-summary" id="allErrors"></ul>
+      <div class="output-config">
+        <div class="format-row"><label for="format">Output format</label><select id="format"><option value="html">HTML script (Builder)</option><option value="js">JavaScript</option><option value="json">JSON array</option></select></div>
+        <div class="code-shell"><div class="code-header"><i class="circle"></i><i class="circle"></i><i class="circle"></i><span id="codeLabel">config.html</span></div><textarea id="output" aria-label="Generated code" readonly spellcheck="false" placeholder="Resolve validation errors to generate the config."></textarea></div>
+        <div class="output-actions"><button class="primary" id="copyBtn">Copy code</button><button class="secondary" id="downloadBtn">Download</button></div>
+        <p class="note">Dates export in UTC (ISO 8601), sorted by start time. Initial and automatic settings stay inside the component. Editing past cycles may recalculate simulated Last Win; nothing is applied until you paste the config into Builder.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+<dialog id="importDialog">
+  <h2>Import existing config</h2><p>Paste a JSON array, JavaScript array/assignment, or a script block. Duplicate tier entries are merged; conflicting cycles must be resolved before export. No code is executed.</p>
+  <textarea id="importText" spellcheck="false" placeholder='window.CONFIGURABLE_JACKPOT_CONFIG = [ ... ];'></textarea>
+  <div id="importError" role="alert"></div>
+  <div class="dialog-actions"><button class="secondary" id="cancelImport">Cancel</button><button class="primary" id="applyImport">Import config</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const TICK=1000,HOLD=3000,DAY=86400000;
+const tiers=[
+ {key:'spades',name:'MEGA',symbol:'♠',accent:'#6253bf',tint:'#efedfc',initialHit:'2026-12-31T00:00:00Z',min:25000000,max:58000000,days:10},
+ {key:'hearts',name:'BÜYÜK',symbol:'♥',accent:'#ce3667',tint:'#fcecf2',initialHit:'2026-12-24T00:00:00Z',min:3000000,max:7500000,days:10},
+ {key:'diamonds',name:'KÜÇÜK',symbol:'♦',accent:'#dc8423',tint:'#fff2df',initialHit:'2026-12-22T00:00:00Z',min:2000000,max:5000000,days:10},
+ {key:'clubs',name:'MINI',symbol:'♣',accent:'#078d76',tint:'#e5f7f4',initialHit:'2026-12-18T00:00:00Z',min:50000,max:150000,days:10}
+];
+const example=[
+ {key:'spades',scheduledCycles:[{startAt:'2026-12-31T00:00:03Z',hitAt:'2027-01-14T00:00:03Z',min:20000000,max:48000000}]},
+ {key:'hearts',scheduledCycles:[{startAt:'2026-12-24T00:00:03Z',hitAt:'2026-12-31T00:00:03Z',min:3000000,max:7500000}]},
+ {key:'diamonds',scheduledCycles:[{startAt:'2026-12-22T00:00:03Z',hitAt:'2026-12-27T00:00:03Z',min:2000000,max:5000000}]},
+ {key:'clubs',scheduledCycles:[{startAt:'2026-12-19T00:00:03Z',hitAt:'2026-12-21T00:00:03Z',min:50000,max:8000000}]}
+];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(n);
+const money=n=>'₺'+fmt(n);
+let uid=0,zone=180,active='spades',toastTimer,model,errors;
+const finite=n=>typeof n==='number'&&Number.isFinite(n)&&Number.isFinite(new Date(n).getTime());
+const earliest=t=>Date.parse(t.initialHit)+HOLD;
+function parseInstant(value,defaultZone='+03:00'){
+ if(typeof value!=='string')return NaN;
+ const v=value.trim();
+ const iso=/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:\d{2})?)?$/.exec(v);
+ const local=/^(\d{2})\.(\d{2})\.(\d{4})(?: (\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(v);
+ if(!iso&&!local)return NaN;
+ const [,y,m,d,h='00',mi='00',s='00',z=defaultZone]=iso||[null,local[3],local[2],local[1],local[4],local[5],local[6]];
+ const [yy,mm,dd,hh,mn,ss]=[y,m,d,h,mi,s].map(Number);
+ const check=new Date(Date.UTC(yy,mm-1,dd,hh,mn,ss));
+ if(check.getUTCFullYear()!==yy||check.getUTCMonth()+1!==mm||check.getUTCDate()!==dd||check.getUTCHours()!==hh||check.getUTCMinutes()!==mn||check.getUTCSeconds()!==ss)return NaN;
+ return Date.parse(`${y}-${m}-${d}T${h}:${mi}:${s}${z}`);
+}
+function inputDate(n,z=zone){return finite(n)?new Date(n+z*60000).toISOString().slice(0,19):''}
+function fromInput(v,z=zone){return v?parseInstant(v,z===180?'+03:00':'Z'):NaN}
+function displayDate(n){return finite(n)?inputDate(n).replace('T',' '):'—'}
+function toIso(n){return new Date(n).toISOString().replace('.000Z','Z')}
+function amount(v){
+ const s=String(v??'').trim();
+ if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(s))return NaN;
+ const n=Number(s.replace(/,/g,''));return Number.isSafeInteger(n)?n:NaN;
+}
+function duration(ms){
+ if(!Number.isFinite(ms)||ms<0)return '—';
+ const n=Math.floor(ms/1000),d=Math.floor(n/86400),h=Math.floor(n%86400/3600),m=Math.floor(n%3600/60),s=n%60;
+ return [[d,'d'],[h,'h'],[m,'m'],[s,'s']].filter(x=>x[0]).map(x=>x.join('')).join(' ')||'0s';
+}
+// Restricted literal parser. Never eval or execute imported code.
+function parseLiteral(source){
+ let text=String(source).trim();
+ const wrap=/^<script(?:\s[^>]*)?>\s*([\s\S]*?)\s*<\/script\s*>$/i.exec(text);
+ if(wrap)text=wrap[1].trim();
+ text=text.replace(/^(?:(?:const|let|var)\s+[A-Za-z_$][\w$]*|(?:window\.)?CONFIGURABLE_JACKPOT_CONFIG)\s*=\s*/,'');
+ let i=0;
+ const fail=m=>{throw new Error(m+' (near character '+(i+1)+')')};
+ function skip(){while(i<text.length){if(/\s/.test(text[i])){i++;continue}if(text.slice(i,i+2)==='//'){const end=text.indexOf('\n',i+2);i=end<0?text.length:end;continue}if(text.slice(i,i+2)==='/*'){const end=text.indexOf('*/',i+2);if(end<0)fail('Unclosed comment');i=end+2;continue}break}}
+ function string(){let q=text[i++],out='';while(i<text.length){let c=text[i++];if(c===q)return out;if(c==='\n'||c==='\r')fail('Unexpected line break in string');if(c==='\\'){if(i>=text.length)fail('Unclosed escape');c=text[i++];if(c==='u'){const h=text.slice(i,i+4);if(!/^[0-9a-f]{4}$/i.test(h))fail('Invalid Unicode escape');out+=String.fromCharCode(parseInt(h,16));i+=4}else{const map={n:'\n',r:'\r',t:'\t',b:'\b',f:'\f',v:'\v','/':'/','\\':'\\',"'":"'",'"':'"'};if(!(c in map))fail('Unsupported string escape');out+=map[c]}}else out+=c}fail('Unclosed string')}
+ function value(depth=0){if(depth>50)fail('Config nesting is too deep');skip();const c=text[i];if(c==='"'||c==="'")return string();
+ if(c==='['){i++;const a=[];skip();if(text[i]===']'){i++;return a}while(i<text.length){a.push(value(depth+1));skip();if(text[i]===']'){i++;return a}if(text[i++]!==',')fail('Expected comma or ]');skip();if(text[i]===']'){i++;return a}}fail('Unclosed array')}
+ if(c==='{'){i++;const o=Object.create(null);skip();if(text[i]==='}'){i++;return o}while(i<text.length){skip();let k;if(text[i]==='"'||text[i]==="'")k=string();else{const m=/^[A-Za-z_$][\w$]*/.exec(text.slice(i));if(!m)fail('Expected property name');k=m[0];i+=k.length}if(Object.hasOwn(o,k))fail('Duplicate property '+k);skip();if(text[i++]!==':')fail('Expected colon');o[k]=value(depth+1);skip();if(text[i]==='}'){i++;return o}if(text[i++]!==',')fail('Expected comma or }');skip();if(text[i]==='}'){i++;return o}}fail('Unclosed object')}
+ const n=/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(i));if(n){i+=n[0].length;return Number(n[0])}for(const [word,v]of [['true',true],['false',false],['null',null]]){if(text.slice(i,i+word.length)===word){i+=word.length;return v}}fail('Only literal arrays, objects, strings and numbers are allowed')}
+ const result=value();skip();if(text[i]===';'){i++;skip()}if(i!==text.length)fail('Unexpected extra code');return result;
+}
+function normalize(raw){
+ if(!Array.isArray(raw))throw new Error('Expected an array of jackpot entries.');
+ const result=Object.fromEntries(tiers.map(t=>[t.key,[]])),seen=new Set(),duplicates=[];
+ for(const [idx,item]of raw.entries()){
+  if(!item||typeof item!=='object'||Array.isArray(item))throw new Error('Entry '+(idx+1)+' must be an object.');
+  if(!Object.hasOwn(result,item.key))throw new Error('Unknown tier key: '+String(item.key));
+  if(Object.keys(item).some(k=>!['key','scheduledCycles'].includes(k)))throw new Error('Unsupported fields in '+item.key+'. Only key and scheduledCycles are allowed.');
+  if(!Array.isArray(item.scheduledCycles))throw new Error(item.key+': scheduledCycles must be an array.');
+  if(seen.has(item.key)&&!duplicates.includes(item.key))duplicates.push(item.key);seen.add(item.key);
+  for(const [j,c]of item.scheduledCycles.entries()){
+   if(!c||typeof c!=='object'||Array.isArray(c)||Object.keys(c).some(k=>!['startAt','hitAt','min','max'].includes(k)))throw new Error(item.key+' cycle '+(j+1)+': invalid or unsupported fields.');
+   const start=parseInstant(c.startAt),hit=parseInstant(c.hitAt);
+   if(!finite(start)||!finite(hit))throw new Error(item.key+' cycle '+(j+1)+': invalid startAt or hitAt.');
+   if(typeof c.min!=='number'||typeof c.max!=='number')throw new Error(item.key+' cycle '+(j+1)+': min and max must be numbers.');
+   result[item.key].push({id:++uid,start,hit,min:String(c.min),max:String(c.max)});
+  }
+ }
+ for(const t of tiers)result[t.key].sort((a,b)=>a.start-b.start||a.hit-b.hit);
+ return {model:result,duplicates};
+}
+function validate(data){
+ const e=Object.create(null);
+ for(const t of tiers){
+  const list=data[t.key];
+  for(const c of list){const messages=[];e[c.id]=messages;
+   if(!finite(c.start))messages.push('Choose a valid start date and time.');
+   else if(c.start<earliest(t))messages.push('Start must be on or after '+displayDate(earliest(t))+' (initial cycle reset).');
+   if(!finite(c.hit))messages.push('Choose a valid hit date and time.');
+   if(finite(c.start)&&finite(c.hit)&&c.hit-c.start<TICK)messages.push('Hit must be at least 1 second after start.');
+   const min=amount(c.min),max=amount(c.max);
+   if(!Number.isSafeInteger(min)||min<0)messages.push('Minimum must be a non-negative whole number.');
+   if(!Number.isSafeInteger(max)||max<0)messages.push('Maximum must be a non-negative whole number.');
+   if(Number.isSafeInteger(min)&&Number.isSafeInteger(max)&&max<=min)messages.push('Maximum must be greater than minimum.');
+  }
+  const ordered=list.filter(c=>finite(c.start)&&finite(c.hit)&&c.hit>=c.start+TICK).sort((a,b)=>a.start-b.start||a.hit-b.hit);
+  let prev=null;
+  for(const c of ordered){
+   if(prev&&c.start<prev.hit+HOLD){e[c.id].push('Overlaps another scheduled cycle. Allow 3 seconds for celebration after its hit.');e[prev.id].push('Another scheduled cycle starts before this cycle resets.')}
+   if(!prev||c.hit>prev.hit)prev=c;
+  }
+ }
+ return e;
+}
+function serialize(data,format){
+ const arr=tiers.map(t=>({key:t.key,scheduledCycles:[...data[t.key]].sort((a,b)=>a.start-b.start).map(c=>({startAt:toIso(c.start),hitAt:toIso(c.hit),min:amount(c.min),max:amount(c.max)}))}));
+ if(format==='json')return JSON.stringify(arr,null,2);
+ const body='window.CONFIGURABLE_JACKPOT_CONFIG = '+JSON.stringify(arr,null,2)+';';
+ return format==='html'?'<script>\n'+body+'\n</'+'script>':body;
+}
+function toast(msg){clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,4000)}
+function tabIcon(t){return '<div class="suit" style="--accent:'+t.accent+';--tint:'+t.tint+'" aria-hidden="true">'+t.symbol+'</div>'}
+function getTier(){return tiers.find(t=>t.key===active)}
+function renderTabs(){
+ $('tabs').innerHTML=tiers.map(t=>'<button class="tier-tab'+(active===t.key?' active':'')+'" data-tier="'+t.key+'" aria-pressed="'+(active===t.key)+'">'+tabIcon(t)+'<div class="tabinfo"><span class="tab-name">'+t.name+' JACKPOT</span><span class="tab-range" data-range="'+t.key+'"></span><span class="tab-count" data-count="'+t.key+'"></span><span class="tab-error">Needs attention</span></div></button>').join('');
+}
+function renderEditor(){
+ const t=getTier();
+ $('editorTitle').innerHTML=tabIcon(t)+'<div><h2>'+t.name+' JACKPOT</h2><p>Scheduled cycles · '+t.key+'</p></div>';
+ $('constraints').innerHTML='<div><span>Earliest configurable start</span><strong>'+displayDate(earliest(t))+'</strong></div><div><span>Automatic fallback</span><strong>'+money(t.min)+' – '+money(t.max)+' · '+t.days+' days</strong></div>';
+ const list=model[active];
+ if(!list.length){$('cycles').innerHTML='<div class="empty"><strong>No scheduled cycles</strong><p>This tier follows its automatic schedule after the initial cycle.</p></div><button class="add-wide" data-action="add">＋ Add scheduled cycle</button>';return}
+ $('cycles').innerHTML=list.map((c,i)=>`<article class="cycle" data-cycle="${c.id}">
+  <div class="cycle-top"><h3>Scheduled cycle ${i+1}<span class="cycle-status"></span></h3><button class="ghost danger small" data-action="remove" data-id="${c.id}" aria-label="Remove cycle ${i+1}">Remove</button></div>
+  <div class="cycle-body">
+    <div class="fields date-fields">
+      <div class="field"><label for="start-${c.id}">Start date & time</label><input type="datetime-local" step="1" id="start-${c.id}" data-field="start" data-id="${c.id}" value="${inputDate(c.start)}"><small>Accumulation begins</small></div>
+      <div class="field"><label for="hit-${c.id}">Hit date & time</label><input type="datetime-local" step="1" id="hit-${c.id}" data-field="hit" data-id="${c.id}" value="${inputDate(c.hit)}"><small>Maximum reached · celebration</small></div>
+    </div>
+    <div class="quick"><span>Set duration:</span>${[1,3,5,7,10,14].map(days=>`<button data-action="duration" data-id="${c.id}" data-days="${days}">${days}d</button>`).join('')}<button class="link-btn" data-action="after" data-id="${c.id}">Start after previous reset</button></div>
+    <div class="fields">
+      <div class="field"><label for="min-${c.id}">Starting amount</label><div class="amount-wrap"><span class="currency">₺</span><input inputmode="numeric" type="text" id="min-${c.id}" data-field="min" data-id="${c.id}" value="${esc(Number.isSafeInteger(amount(c.min))?fmt(amount(c.min)):c.min)}" autocomplete="off"></div><small>Minimum amount</small></div>
+      <div class="field"><label for="max-${c.id}">Hit amount</label><div class="amount-wrap"><span class="currency">₺</span><input inputmode="numeric" type="text" id="max-${c.id}" data-field="max" data-id="${c.id}" value="${esc(Number.isSafeInteger(amount(c.max))?fmt(amount(c.max)):c.max)}" autocomplete="off"></div><small>Maximum amount</small></div>
+    </div>
+    <ul class="errs" aria-live="polite"></ul>
+  </div>
+  <div class="cycle-foot"><span class="progress"><span></span>Duration: <b class="dur"></b></span><span>Reset: <b class="reset-at"></b></span></div>
+ </article>`).join('')+'<button class="add-wide" data-action="add">＋ Add another cycle</button>';
+}
+function refresh(){
+ errors=validate(model);
+ let invalid=0,total=0;
+ for(const t of tiers){
+  const list=model[t.key];total+=list.length;
+  const count=list.filter(c=>errors[c.id].length).length;invalid+=count;
+  const tab=$('tabs').querySelector('[data-tier="'+t.key+'"]');
+  tab.classList.toggle('has-errors',count>0);
+  const next=[...list].filter(c=>finite(c.start)&&finite(c.hit)&&c.hit>=Date.now()).sort((a,b)=>a.start-b.start)[0]||list[0];
+  const min=next?amount(next.min):t.min,max=next?amount(next.max):t.max;
+  tab.querySelector('[data-range]').textContent=Number.isSafeInteger(min)&&Number.isSafeInteger(max)?money(min)+' – '+money(max):'Check amounts';
+  tab.querySelector('[data-count]').textContent=list.length?list.length+' scheduled '+(list.length===1?'cycle':'cycles'):'Automatic only';
+ }
+ for(const card of $('cycles').querySelectorAll('[data-cycle]')){
+  const c=model[active].find(x=>x.id===Number(card.dataset.cycle));if(!c)continue;
+  const msgs=errors[c.id];card.classList.toggle('invalid',msgs.length>0);
+  const st=card.querySelector('.cycle-status');st.textContent=msgs.length?' · Needs attention':finite(c.hit)&&c.hit+HOLD<Date.now()?' · Past cycle':' · Ready';st.classList.toggle('error',!!msgs.length);
+  card.querySelector('.errs').innerHTML=msgs.map(m=>'<li>'+esc(m)+'</li>').join('');
+  card.querySelector('.dur').textContent=duration(c.hit-c.start);
+  card.querySelector('.reset-at').textContent=finite(c.hit)?displayDate(c.hit+HOLD):'—';
+  for(const field of card.querySelectorAll('input[data-field]')){
+   const f=field.dataset.field;const bad=f==='start'?(!finite(c.start)||c.start<earliest(getTier())):f==='hit'?(!finite(c.hit)||finite(c.start)&&c.hit-c.start<TICK):!Number.isSafeInteger(amount(c[f]))||f==='max'&&Number.isSafeInteger(amount(c.min))&&amount(c.max)<=amount(c.min);
+   field.classList.toggle('bad',bad);field.setAttribute('aria-invalid',String(bad));
+  }
+ }
+ $('validity').classList.toggle('invalid',invalid>0);
+ $('validityText').textContent=invalid?invalid+' '+(invalid===1?'cycle needs':'cycles need')+' attention':total+' scheduled '+(total===1?'cycle':'cycles')+' · Configuration valid';
+ $('allErrors').innerHTML=tiers.filter(t=>model[t.key].some(c=>errors[c.id].length)).map(t=>'<li><button data-error-tier="'+t.key+'">'+t.name+': '+model[t.key].filter(c=>errors[c.id].length).length+' invalid cycle(s)</button></li>').join('');
+ const format=$('format').value;
+ $('codeLabel').textContent='config.'+(format==='html'?'html':format==='js'?'js':'json');
+ $('output').value=invalid?'':serialize(model,format);
+ $('copyBtn').disabled=$('downloadBtn').disabled=invalid>0;
+}
+function render(){renderTabs();renderEditor();refresh()}
+function createCycle(){
+ const t=getTier(),list=model[active];
+ const newest=Math.max(earliest(t),...list.filter(c=>finite(c.hit)).map(c=>c.hit+HOLD));
+ const start=Math.max(newest,Math.ceil(Date.now()/3600000)*3600000);
+ const c={id:++uid,start,hit:start+t.days*DAY,min:String(t.min),max:String(t.max)};
+ list.push(c);render();$('start-'+c.id)?.focus();$('start-'+c.id)?.closest('.cycle')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function selectTier(k){active=k;render()}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tier]');if(b)selectTier(b.dataset.tier)});
+$('allErrors').addEventListener('click',e=>{const b=e.target.closest('[data-error-tier]');if(b)selectTier(b.dataset.errorTier)});
+$('timezone').addEventListener('change',()=>{zone=Number($('timezone').value);render()});
+$('format').addEventListener('change',refresh);
+$('addBtn').addEventListener('click',createCycle);
+$('cycles').addEventListener('input',e=>{
+ const el=e.target;if(!el.dataset.field)return;const c=model[active].find(x=>x.id===Number(el.dataset.id));if(!c)return;
+ const f=el.dataset.field;c[f]=f==='start'||f==='hit'?fromInput(el.value):el.value;refresh();
+});
+$('cycles').addEventListener('focusout',e=>{const el=e.target;if(['min','max'].includes(el.dataset.field)&&Number.isSafeInteger(amount(el.value)))el.value=fmt(amount(el.value))});
+$('cycles').addEventListener('click',e=>{
+ const b=e.target.closest('[data-action]');if(!b)return;
+ const action=b.dataset.action;if(action==='add'){createCycle();return}
+ const list=model[active],c=list.find(x=>x.id===Number(b.dataset.id));if(!c)return;
+ if(action==='remove'){if(confirm('Remove this scheduled cycle?')){model[active]=list.filter(x=>x!==c);render()}return}
+ if(action==='duration'){if(!finite(c.start)){toast('Choose a start date first.');return}c.hit=c.start+Number(b.dataset.days)*DAY;render();return}
+ if(action==='after'){
+  const i=list.indexOf(c),prior=list[i-1];
+  if(prior&&!finite(prior.hit)){toast('Set the previous cycle hit date first.');return}
+  const span=finite(c.start)&&finite(c.hit)&&c.hit>c.start?c.hit-c.start:getTier().days*DAY;
+  c.start=prior?prior.hit+HOLD:earliest(getTier());c.hit=c.start+span;render();
+ }
+});
+$('importBtn').addEventListener('click',()=>{$('importText').value='';$('importError').textContent='';$('importDialog').showModal();$('importText').focus()});
+$('cancelImport').addEventListener('click',()=>$('importDialog').close());
+$('applyImport').addEventListener('click',()=>{
+ try{const parsed=normalize(parseLiteral($('importText').value));model=parsed.model;$('importDialog').close();render();
+  toast(parsed.duplicates.length?'Imported. Merged duplicate tiers: '+parsed.duplicates.join(', ')+'. Check validation.':'Configuration imported.');
+ }catch(err){$('importError').textContent=err.message}
+});
+$('resetBtn').addEventListener('click',()=>{if(confirm('Replace the working configuration with the original example?')){model=normalize(example).model;active='spades';render();toast('Example restored.')}});
+$('copyBtn').addEventListener('click',async()=>{if($('copyBtn').disabled)return;const content=$('output').value;
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(content);toast('Configuration copied.');return}}catch{}
+ $('output').focus();$('output').select();try{if(document.execCommand('copy')){toast('Configuration copied.');return}}catch{}toast('Code selected. Press Ctrl/Cmd + C to copy.');
+});
+$('downloadBtn').addEventListener('click',()=>{if($('downloadBtn').disabled)return;const format=$('format').value;const extension=format==='html'?'html':format==='js'?'js':'json';const mime=format==='json'?'application/json':'text/plain';const url=URL.createObjectURL(new Blob([$('output').value],{type:mime}));const a=document.createElement('a');a.href=url;a.download='jackpot-config.'+extension;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+model=normalize(example).model;render();
+</script>
+</body>
+</html>
